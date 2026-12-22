@@ -12,16 +12,22 @@
 
 
   <style>
+
+
     :root {
-      --leather-dark: #2c1810;
-      --leather-mid: #4a2818;
-      --gold-muted: #8c6d2e;
+      --leather-dark: #1d163b;
+      --leather-mid: #32275e;
+      --gold-muted: #9e8247;
+      --toolbar-bg-top: #d3cde0;
+      --toolbar-bg-bottom: #c5bed6;
+      --toolbar-card: #dfd9eb;
       --parchment-bg: #fcf6d8;
-      --parchment-toolbar: #f5ebc1;
       --parchment-edge: #e6d7a3;
       --ink-black: #111111;
-      --ink-subtle: #33302a;
+      --ink-subtle: #2e293d;
     }
+
+
 
     * {
       box-sizing: border-box;
@@ -32,7 +38,7 @@
       padding: 0;
       height: 100%;
       width: 100%;
-      background-color: #1c130e;
+      background-color: #110d24;
       font-family: 'Crimson Pro', Georgia, 'Times New Roman', serif;
       color: var(--ink-black);
       overflow: hidden;
@@ -44,7 +50,7 @@
       height: 100vh;
       width: 100vw;
       padding: clamp(8px, 2vw, 22px);
-      background: radial-gradient(circle at center, #3b2216 0%, #1d110b 100%);
+      background: radial-gradient(circle at center, #2d2354 0%, #110d24 100%);
     }
 
     .book-page {
@@ -60,15 +66,15 @@
       border-radius: 6px 14px 14px 6px;
       
       box-shadow:
-        inset 18px 0 24px -12px rgba(44, 24, 16, 0.35),
-        inset -4px 0 8px rgba(139, 115, 65, 0.25),
+        inset 18px 0 24px -12px rgba(29, 22, 59, 0.38),
+        inset -4px 0 8px rgba(158, 130, 71, 0.25),
         3px 3px 0 var(--parchment-bg),
-        4px 4px 0 #8a7648,
+        4px 4px 0 #7a6f85,
         7px 7px 0 var(--parchment-bg),
-        8px 8px 0 #756239,
+        8px 8px 0 #5e536b,
         11px 11px 0 var(--parchment-bg),
-        12px 12px 0 #5c4b2a,
-        0 14px 32px rgba(0, 0, 0, 0.75);
+        12px 12px 0 #3f3552,
+        0 14px 32px rgba(0, 0, 0, 0.78);
 
 
 
@@ -86,18 +92,20 @@
       z-index: 20;
     }
 
+
+
     .compendium-toolbar {
       flex-shrink: 0;
-      background: linear-gradient(180deg, #f1e3ae 0%, var(--parchment-toolbar) 100%);
-      border-bottom: 2px solid var(--ink-black);
+      background: linear-gradient(180deg, var(--toolbar-bg-top) 0%, var(--toolbar-bg-bottom) 100%);
+      border-bottom: 2px solid var(--leather-dark);
       padding: 14px 22px 12px 26px;
       z-index: 10;
-      box-shadow: 0 3px 8px rgba(44, 24, 16, 0.14);
+      box-shadow: 0 4px 10px rgba(29, 22, 59, 0.22);
     }
 
     .toolbar-title-row {
       text-align: center;
-      border-bottom: 1px solid rgba(17, 17, 17, 0.35);
+      border-bottom: 1px solid rgba(29, 22, 59, 0.25);
       padding-bottom: 8px;
       margin-bottom: 10px;
     }
@@ -109,8 +117,10 @@
       font-weight: 900;
       letter-spacing: 0.04em;
       color: var(--leather-dark);
-      text-shadow: 1px 1px 0 rgba(201, 162, 75, 0.65);
+      text-shadow: 1px 1px 0 rgba(255, 255, 255, 0.45);
     }
+
+
 
     .toolbar-search-row {
       display: flex;
@@ -124,6 +134,7 @@
       font-weight: 700;
       font-size: 1.05rem;
       white-space: nowrap;
+      color: var(--leather-dark);
     }
 
     .search-input-wrap {
@@ -139,8 +150,8 @@
       font-family: inherit;
       font-size: 1rem;
       color: var(--ink-black);
-      background-color: #fffdf2;
-      border: 1px solid #5c4b2a;
+      background-color: #f5f2fa;
+      border: 1px solid var(--leather-mid);
       border-radius: 4px;
     }
 
@@ -177,8 +188,8 @@
       display: flex;
       flex-direction: column;
       gap: 3px;
-      background: rgba(255, 253, 240, 0.55);
-      border: 1px solid rgba(92, 75, 42, 0.3);
+      background-color: var(--toolbar-card);
+      border: 1px solid rgba(50, 39, 94, 0.22);
       border-radius: 4px;
       padding: 5px 8px;
     }
@@ -195,8 +206,8 @@
       font-family: inherit;
       font-size: 0.95rem;
       color: var(--ink-black);
-      background-color: #fffdf2;
-      border: 1px solid #5c4b2a;
+      background-color: #f5f2fa;
+      border: 1px solid var(--leather-mid);
       border-radius: 3px;
     }
 
@@ -215,6 +226,7 @@
       cursor: pointer;
       user-select: none;
       font-size: 0.92rem;
+      color: var(--leather-dark);
     }
 
     input[type="checkbox"],
@@ -230,7 +242,7 @@
       align-items: center;
       margin-top: 7px;
       padding-top: 5px;
-      border-top: 1px dashed rgba(92, 75, 42, 0.4);
+      border-top: 1px dashed rgba(50, 39, 94, 0.35);
       font-size: 0.9rem;
       font-style: italic;
       color: var(--ink-subtle);
@@ -253,7 +265,7 @@
 
     .spell-scroll-area::-webkit-scrollbar-track {
       background: var(--parchment-edge);
-      border-left: 1px solid rgba(92, 75, 42, 0.3);
+      border-left: 1px solid rgba(50, 39, 94, 0.28);
     }
 
     .spell-scroll-area::-webkit-scrollbar-thumb {
@@ -284,7 +296,7 @@
       font-weight: 700;
       line-height: 1.2;
       margin: 0 0 2px 0;
-      color: #1c130e;
+      color: var(--leather-dark);
     }
 
     .spell-subtitle {
@@ -433,58 +445,48 @@
           </div>
 
          
+<div class="filter-group">
+            <label class="filter-group-label" for="componentFilter">Components:</label>
+            <select id="componentFilter">
+              <option value="">All Spells</option>
+              <option value="V">Includes Verbal (V)</option>
+              <option value="S">Includes Somatic (S)</option>
+              <option value="M">Includes Material (M)</option>
+            </select>
+          </div>
 
           <div class="filter-group">
-            <span class="filter-group-label">Components:</span>
-            <div class="option-row">
-              <label><input type="radio" name="componentFilter" value="" checked /> All Spells</label>
-              <label><input type="radio" name="componentFilter" value="V" /> Includes Verbal (V)</label>
-              <label><input type="radio" name="componentFilter" value="S" /> Includes Somatic (S)</label>
-              <label><input type="radio" name="componentFilter" value="M" /> Includes Material (M)</label>
-            </div>
+            <label class="filter-group-label" for="castingTimeFilter">Casting Time:</label>
+            <select id="castingTimeFilter">
+              <option value="">All Spells</option>
+              <option value="Ritual">Ritual</option>
+              <option value="Action">Action</option>
+              <option value="Bonus Action">Bonus Action</option>
+              <option value="Other">Other</option>
+            </select>
+          </div>
+
+          <div class="filter-group">
+            <label class="filter-group-label" for="concentrationFilter">Concentration:</label>
+            <select id="concentrationFilter">
+              <option value="">All Spells</option>
+              <option value="false">Not Required</option>
+              <option value="true">Required</option>
+            </select>
+          </div>
+
+          <div class="filter-group">
+            <label class="filter-group-label" for="rollFilter">Roll To Cast:</label>
+            <select id="rollFilter">
+              <option value="">All Spells</option>
+              <option value="None">No Roll</option>
+              <option value="Roll Spell Attack">Make a Spell Attack Roll</option>
+              <option value="Enemy Saving Throw">Enemy Saving Throw</option>
+              <option value="Other">Other</option>
+            </select>
           </div>
 
 
-
-
-
-          <div class="filter-group">
-            <span class="filter-group-label">Casting Time:</span>
-            <div class="option-row">
-              <label><input type="radio" name="castingTimeFilter" value="" checked /> All Spells</label>
-
-              <label><input type="radio" name="castingTimeFilter" value="Ritual" /> Ritual</label>
-
-
-              <label><input type="radio" name="castingTimeFilter" value="Action" /> Action</label>
-              <label><input type="radio" name="castingTimeFilter" value="Bonus Action" /> Bonus Action</label>
-              <label><input type="radio" name="castingTimeFilter" value="Other" /> Other</label>
-            </div>
-          </div>
-
-
-          <div class="filter-group">
-            <span class="filter-group-label">Concentration:</span>
-            <div class="option-row">
-              <label><input type="radio" name="concentrationFilter" value="" checked /> All Spells</label>
-              <label><input type="radio" name="concentrationFilter" value="false" /> Not Required</label>
-              <label><input type="radio" name="concentrationFilter" value="true" /> Required</label>
-            </div>
-          </div>
-
-
-
-
-          <div class="filter-group">
-            <span class="filter-group-label">Roll To Cast:</span>
-            <div class="option-row">
-              <label><input type="radio" name="rollFilter" value="" checked /> All Spells</label>
-              <label><input type="radio" name="rollFilter" value="None" /> No Roll</label>
-              <label><input type="radio" name="rollFilter" value="Roll Spell Attack" /> Make a Spell Attack Roll</label>
-              <label><input type="radio" name="rollFilter" value="Enemy Saving Throw" /> Enemy Saving Throw</label>
-              <label><input type="radio" name="rollFilter" value="Other" /> Other</label>
-            </div>
-          </div>
         </div>
 
 
@@ -637,18 +639,14 @@
       const selectedSchool = document.getElementById("schoolFilter").value;
       const selectedClass = document.getElementById("classFilter").value;
 
-            const selectedComponent =
-   document.querySelector('input[name="componentFilter"]:checked')?.value.toUpperCase() || "";
 
 
-      const selectedCastingTime =
-        document.querySelector('input[name="castingTimeFilter"]:checked')?.value || "";
+     const selectedComponent = document.getElementById("componentFilter").value.toUpperCase();
+      const selectedCastingTime = document.getElementById("castingTimeFilter").value;
+      const selectedRoll = document.getElementById("rollFilter").value;
+      const selectedConcentration = document.getElementById("concentrationFilter").value;
 
-      const selectedRoll =
-        document.querySelector('input[name="rollFilter"]:checked')?.value || "";
 
-      const selectedConcentration =
-        document.querySelector('input[name="concentrationFilter"]:checked')?.value || "";
 
 
       const filtered = allSpells.filter((spell) => {
@@ -790,43 +788,31 @@
     document.getElementById("schoolFilter").addEventListener("change", applyFilters);
     document.getElementById("classFilter").addEventListener("change", applyFilters);
 
-    document.querySelectorAll('input[name="componentFilter"]').forEach((el) => {
-      el.addEventListener("change", applyFilters);
-    });
 
-    document.querySelectorAll('input[name="castingTimeFilter"]').forEach((el) => {
-      el.addEventListener("change", applyFilters);
-    });
 
-    document.querySelectorAll('input[name="rollFilter"]').forEach((el) => {
-      el.addEventListener("change", applyFilters);
-    });
-
-    document.querySelectorAll('input[name="concentrationFilter"]').forEach((el) => {
-      el.addEventListener("change", applyFilters);
-    });
+    document.getElementById("componentFilter").addEventListener("change", applyFilters);
+    document.getElementById("castingTimeFilter").addEventListener("change", applyFilters);
+    document.getElementById("rollFilter").addEventListener("change", applyFilters);
+    document.getElementById("concentrationFilter").addEventListener("change", applyFilters);
 
     document.getElementById("resetFilters").addEventListener("click", () => {
       document.getElementById("spellSearch").value = "";
       document.getElementById("levelFilter").value = "";
       document.getElementById("schoolFilter").value = "";
       document.getElementById("classFilter").value = "";
-
-
-            const defaultCompRadio = document.querySelector('input[name="componentFilter"][value=""]');
-      if (defaultCompRadio) defaultCompRadio.checked = true;
-
-
-
-
-      document.querySelector('input[name="castingTimeFilter"][value=""]').checked = true;
-      document.querySelector('input[name="rollFilter"][value=""]').checked = true;
-
-      document.querySelector('input[name="concentrationFilter"][value=""]').checked = true;
-
+      document.getElementById("componentFilter").value = "";
+      document.getElementById("castingTimeFilter").value = "";
+      document.getElementById("rollFilter").value = "";
+      document.getElementById("concentrationFilter").value = "";
 
       applyFilters();
     });
+
+
+
+
+
+
 
     loadSpells();
   </script>
