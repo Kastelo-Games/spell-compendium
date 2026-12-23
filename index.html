@@ -5,9 +5,11 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Connie's Spell Compendium</title>
 
-  <link rel="preconnect" href="https://googleapis.com" />
-  <link rel="preconnect" href="https://gstatic.com" crossorigin />
-  <link href="https://googleapis.com" rel="stylesheet" />
+<link rel="preconnect" href="https://googleapis.com" />
+<link rel="preconnect" href="https://gstatic.com" crossorigin />
+<link href="https://googleapis.com" rel="stylesheet" />
+
+
 
 
 
@@ -348,6 +350,26 @@
       color: var(--leather-dark);
     }
 
+
+.copy-spell-btn {
+      font-family: inherit;
+      font-size: 0.75rem;
+      font-style: italic;
+      font-weight: 700;
+      color: var(--leather-mid);
+      background-color: transparent;
+      border: 1px solid var(--leather-mid);
+      border-radius: 3px;
+      padding: 1px 6px;
+      cursor: pointer;
+      vertical-align: baseline;
+    }
+
+    .copy-spell-btn:hover {
+      color: var(--parchment-bg);
+      background-color: var(--leather-mid);
+    }
+
     .message-box {
       text-align: center;
       padding: 36px 16px;
@@ -384,7 +406,8 @@
         <div class="toolbar-title-row">
 <br>    
 <h1 class="compendium-title">✶ Connie's Spell Compendium ✶</h1>
-<p><i>A D&D 5.5e Reference Tool by <a href="https://www.KasteloGames.com"  target="_blank">Kastelo Games</i></a></p>
+<p><i>A D&D 5.5e Reference Tool by <a href="https://www.KasteloGames.com" target="_blank" rel="noopener noreferrer">Kastelo Games</a></i></p>
+
         </div>
 
         <div class="toolbar-search-row">
@@ -518,7 +541,7 @@
 
         <div class="status-bar">
           <span id="spellCount">Opening the tome...</span>
-          <span id="connectionStatus"><a href="https://www.KasteloGames.com/contact"  target="_blank">Request a Revision</a></span>
+          <span id="connectionStatus"><a href="https://www.KasteloGames.com/contact"  target="_blank" rel="noopener noreferrer">Request a Revision</a></span>
         </div>
       </header>
 
@@ -737,12 +760,13 @@ const STANDARD_SOURCES = new Set([
 
 
          if (selectedComponent) {
-          const compUpper = spell.components.toUpperCase();
-          const regex = new RegExp(`\\b${selectedComponent}\\b`);
-          if (!regex.test(compUpper)) {
-            return false;
-          }
-        }
+  const compBase = spell.components.replace(/\(.*?\)/g, "").toUpperCase();
+  const regex = new RegExp(`\\b${selectedComponent}\\b`);
+  if (!regex.test(compBase)) {
+    return false;
+  }
+}
+
 
 
 
@@ -751,7 +775,7 @@ const STANDARD_SOURCES = new Set([
         if (selectedCastingTime) {
           const ctLower = spell.castingTime.toLowerCase();
           if (selectedCastingTime === "Action") {
-            if (ctLower !== "action") return false;
+            if (ctLower !== "action" && ctLower !== "action or ritual") return false;
           } else if (selectedCastingTime === "Bonus Action") {
             if (ctLower !== "bonus action") return false;
           } else if (selectedCastingTime === "Ritual") {
@@ -766,18 +790,22 @@ const STANDARD_SOURCES = new Set([
           const rollTrimmed = spell.rollToCast.trim();
           const rollLower = rollTrimmed.toLowerCase();
 
-          if (selectedRoll === "None") {
+                    if (selectedRoll === "None") {
             if (rollLower !== "automatic") return false;
           } else if (selectedRoll === "Roll Spell Attack") {
-            if (rollLower !== "spell attack roll") return false;
+            if (!/spell attack roll/i.test(rollTrimmed)) return false;
           } else if (selectedRoll === "Enemy Saving Throw") {
             if (!/\bsave\b/i.test(rollTrimmed)) return false;
           } else if (selectedRoll === "Other") {
             const isNone = rollLower === "automatic";
-            const isAttack = rollLower === "spell attack roll";
+            const isAttack = /spell attack roll/i.test(rollTrimmed);
             const isSave = /\bsave\b/i.test(rollTrimmed);
             if (isNone || isAttack || isSave) return false;
           }
+
+
+
+
         }
 
         if (selectedConcentration) {
@@ -828,13 +856,15 @@ const STANDARD_SOURCES = new Set([
           const classesPart = spell.classes ? ` (${escapeHTML(spell.classes)})` : "";
           const secondLine = `${escapeHTML(levelAndSchool)}${classesPart}`;
 
-          const sourceTextPart = spell.source ? `&nbsp;&nbsp;&nbsp;(${escapeHTML(spell.source)})` : "";
-
-
+                    const sourceTextPart = spell.source ? `&nbsp;&nbsp;&nbsp;(${escapeHTML(spell.source)})` : "";
+          const copyBtnHtml = `<button type="button" class="copy-spell-btn">Copy</button>`;
 
           const sourceLinkHtml = spell.wikidot
-            ? `  <div class="spell-source-link">  --> <a href="${escapeHTML(spell.wikidot)}" target="_blank" rel="noopener noreferrer">See Source Text</a>${sourceTextPart}</div>`
-            : (spell.source ? `  <div class="spell-source-link">${escapeHTML(spell.source)}</div>` : "");
+            ? `  <div class="spell-source-link">  --> <a href="${escapeHTML(spell.wikidot)}" target="_blank" rel="noopener noreferrer">See Source Text</a>${sourceTextPart}&nbsp;&nbsp;&nbsp;${copyBtnHtml}</div>`
+            : (spell.source
+                ? `  <div class="spell-source-link">${escapeHTML(spell.source)}&nbsp;&nbsp;&nbsp;${copyBtnHtml}</div>`
+                : `  <div class="spell-source-link">${copyBtnHtml}</div>`);
+
 
 
           return [
@@ -902,6 +932,47 @@ const STANDARD_SOURCES = new Set([
 
 
 
+    document.getElementById("spellDisplay").addEventListener("click", async (e) => {
+      const btn = e.target.closest(".copy-spell-btn");
+      if (!btn) return;
+
+      const article = btn.closest(".spell-entry");
+      if (!article) return;
+
+      const clone = article.cloneNode(true);
+      const footer = clone.querySelector(".spell-source-link");
+      if (footer) footer.remove();
+
+      const plainText = Array.from(clone.children)
+        .map((el) => el.innerText.trim())
+        .filter(Boolean)
+        .join("\n");
+
+      const htmlText = clone.innerHTML.trim();
+
+      try {
+        if (navigator.clipboard && window.ClipboardItem) {
+          const item = new ClipboardItem({
+            "text/plain": new Blob([plainText], { type: "text/plain" }),
+            "text/html": new Blob([htmlText], { type: "text/html" })
+          });
+          await navigator.clipboard.write([item]);
+        } else {
+          await navigator.clipboard.writeText(plainText);
+        }
+
+        const originalText = btn.textContent;
+        btn.textContent = "Copied!";
+        setTimeout(() => {
+          btn.textContent = originalText;
+        }, 1500);
+      } catch (err) {
+        btn.textContent = "Copy failed";
+        setTimeout(() => {
+          btn.textContent = "Copy";
+        }, 1500);
+      }
+    });
 
 
 
