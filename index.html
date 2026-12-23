@@ -319,10 +319,18 @@
 
     .spell-details {
       font-size: 1.05rem;
-      line-height: 1.52;
+      line-height: 1.45;
       margin: 0;
-      white-space: pre-line;
     }
+
+    .spell-details p {
+      margin: 0 0 8px 0;
+    }
+
+    .spell-details p:last-child {
+      margin-bottom: 0;
+    }
+
 
     .spell-source-link {
       margin-top: 10px;
@@ -487,12 +495,30 @@
           </div>
 
 
+
+          <div class="filter-group">
+            <label class="filter-group-label" for="sourceFilter">Source Book:</label>
+            <select id="sourceFilter">
+              <option value="">All Sources</option>
+              <option value="2024 Player's Handbook">2024 Player's Handbook</option>
+              <option value="Forgotten Realms: Heroes of Faerun">Forgotten Realms: Heroes of Faerun</option>
+              <option value="Strixhaven: A Curriculum of Chaos">Strixhaven: A Curriculum of Chaos</option>
+              <option value="Tasha's Cauldron of Everything">Tasha's Cauldron of Everything</option>
+              <option value="Xanathar's Guide to Everything">Xanathar's Guide to Everything</option>
+              <option value="Other">Other</option>
+            </select>
+          </div>
+
+
+
+
+
         </div>
 
 
         <div class="status-bar">
           <span id="spellCount">Opening the tome...</span>
-          <span id="connectionStatus">Happy Casting!</span>
+          <span id="connectionStatus"><a href="https://www.KasteloGames.com/contact"  target="_blank">Request a Revision</a></span>
         </div>
       </header>
 
@@ -516,6 +542,14 @@
       "illusion",
       "necromancy",
       "transmutation"
+    ]);
+
+const STANDARD_SOURCES = new Set([
+      "2024 player's handbook",
+      "forgotten realms: heroes of faerun",
+      "strixhaven: a curriculum of chaos",
+      "tasha's cauldron of everything",
+      "xanathar's guide to everything"
     ]);
 
     let allSpells = [];
@@ -544,6 +578,24 @@
         .replace(/'/g, "&#39;");
     }
 
+
+        function formatDetailParagraph(text) {
+      const escaped = escapeHTML(text);
+      return escaped.replace(
+        /^(using a higher[- ]level spell slot|at higher levels|cantrip upgrade)[.:]\s*/i,
+        (match, phrase) => {
+          const titleCase = phrase
+            .toLowerCase()
+            .replace(/\b\w/g, (char) => char.toUpperCase());
+          return `<strong>${titleCase}:</strong> `;
+        }
+      );
+    }
+
+
+
+
+
     // JSONP Callback triggered automatically by Google Sheets Visualization API
     window.handleSheetResponse = function (response) {
       const displayEl = document.getElementById("spellDisplay");
@@ -569,7 +621,8 @@
           details: cols.indexOf("details"),
           classes: cols.indexOf("classes"),
           concentration: cols.indexOf("concentration"),
-          wikidot: cols.indexOf("wikidot")
+          wikidot: cols.indexOf("wikidot"),
+          source: cols.indexOf("source")
         };
 
         allSpells = rows
@@ -597,7 +650,8 @@
               details: get(colIndex.details),
               classes: get(colIndex.classes),
               concentration: get(colIndex.concentration).toLowerCase(),
-              wikidot: get(colIndex.wikidot)
+              wikidot: get(colIndex.wikidot),
+              source: get(colIndex.source)
             };
           })
           .filter((spell) => spell.name.length > 0 && spell.name.toLowerCase() !== "name");
@@ -645,6 +699,8 @@
       const selectedCastingTime = document.getElementById("castingTimeFilter").value;
       const selectedRoll = document.getElementById("rollFilter").value;
       const selectedConcentration = document.getElementById("concentrationFilter").value;
+      const selectedSource = document.getElementById("sourceFilter").value;
+
 
 
 
@@ -730,6 +786,21 @@
           }
         }
 
+
+
+        if (selectedSource) {
+          const spellSourceLower = spell.source.toLowerCase();
+          if (selectedSource === "Other") {
+            if (STANDARD_SOURCES.has(spellSourceLower)) {
+              return false;
+            }
+          } else if (spellSourceLower !== selectedSource.toLowerCase()) {
+            return false;
+          }
+        }
+
+
+
         return true;
       });
 
@@ -757,9 +828,14 @@
           const classesPart = spell.classes ? ` (${escapeHTML(spell.classes)})` : "";
           const secondLine = `${escapeHTML(levelAndSchool)}${classesPart}`;
 
+          const sourceTextPart = spell.source ? `&nbsp;&nbsp;&nbsp;(${escapeHTML(spell.source)})` : "";
+
+
+
           const sourceLinkHtml = spell.wikidot
-            ? `  <div class="spell-source-link">  --> <a href="${escapeHTML(spell.wikidot)}" target="_blank" rel="noopener noreferrer">See Source Text</a></div>`
-            : "";
+            ? `  <div class="spell-source-link">  --> <a href="${escapeHTML(spell.wikidot)}" target="_blank" rel="noopener noreferrer">See Source Text</a>${sourceTextPart}</div>`
+            : (spell.source ? `  <div class="spell-source-link">${escapeHTML(spell.source)}</div>` : "");
+
 
           return [
             '<article class="spell-entry">',
@@ -770,7 +846,18 @@
             `  <div class="spell-meta"><strong>Component(s):</strong> ${escapeHTML(spell.components)}</div>`,
             `  <div class="spell-meta"><strong>Duration:</strong> ${escapeHTML(spell.duration)}</div>`,
             `  <div class="spell-meta spell-meta-last"><strong>Roll To Cast:</strong> ${escapeHTML(spell.rollToCast)}</div>`,
-            `  <div class="spell-details">${escapeHTML(spell.details)}</div>`,
+
+
+            `  <div class="spell-details">${spell.details
+              .split(/\r?\n+/)
+              .map((p) => p.trim())
+              .filter(Boolean)
+              .map((p) => `<p>${formatDetailParagraph(p)}</p>`)
+              .join("")}</div>`,
+
+
+
+
             sourceLinkHtml,
             '</article>'
           ]
@@ -794,6 +881,9 @@
     document.getElementById("castingTimeFilter").addEventListener("change", applyFilters);
     document.getElementById("rollFilter").addEventListener("change", applyFilters);
     document.getElementById("concentrationFilter").addEventListener("change", applyFilters);
+    document.getElementById("sourceFilter").addEventListener("change", applyFilters);
+
+
 
     document.getElementById("resetFilters").addEventListener("click", () => {
       document.getElementById("spellSearch").value = "";
@@ -804,6 +894,8 @@
       document.getElementById("castingTimeFilter").value = "";
       document.getElementById("rollFilter").value = "";
       document.getElementById("concentrationFilter").value = "";
+      document.getElementById("sourceFilter").value = "";
+
 
       applyFilters();
     });
