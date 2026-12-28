@@ -1,432 +1,440 @@
 <!DOCTYPE html>
 <html lang="en">
+
+<!-- Connie's Spell Compendium by Kastelo Games -->
+<!-- Last Updated: Dec. 2026) -->
+
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Connie's Spell Compendium</title>
+	<meta charset="UTF-8" />
+ 	<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+ 	<title>Connie's Spell Compendium</title>
 
-<link rel="preconnect" href="https://googleapis.com" />
-<link rel="preconnect" href="https://gstatic.com" crossorigin />
-<link href="https://googleapis.com" rel="stylesheet" />
+	<!-- Google APIs -->
+	<link rel="preconnect" href="https://googleapis.com" />
+	<link rel="preconnect" href="https://gstatic.com" crossorigin />
+	<link href="https://googleapis.com" rel="stylesheet" />
 
-
-
-
-
-  <style>
+<style>
 
 
-    :root {
-      --leather-dark: #1d163b;
-      --leather-mid: #32275e;
-      --gold-muted: #9e8247;
-      --toolbar-bg-top: #d3cde0;
-      --toolbar-bg-bottom: #c5bed6;
-      --toolbar-card: #dfd9eb;
-      --parchment-bg: #fcf6d8;
-      --parchment-edge: #e6d7a3;
-      --ink-black: #111111;
-      --ink-subtle: #2e293d;
-    }
+	:root {
+		--leather-dark: #1d163b;
+		--leather-mid: #32275e;
+		--gold-muted: #9e8247;
+		--toolbar-bg-top: #d3cde0;
+		--toolbar-bg-bottom: #c5bed6;
+		--toolbar-card: #dfd9eb;
+		--parchment-bg: #fcf6d8;
+		--parchment-edge: #e6d7a3;
+		--ink-black: #111111;
+		--ink-subtle: #2e293d;
+	}
 
 
+	* {
+		box-sizing: border-box;
+	}
 
-    * {
-      box-sizing: border-box;
-    }
+	html, body {
+		margin: 0;
+		padding: 0;
+		height: 100%;
+		width: 100%;
+		background-color: #110d24;
+		font-family: 'Crimson Pro', Georgia, 'Times New Roman', serif;
+		color: var(--ink-black);
+		overflow: hidden;
+	}
 
-    html, body {
-      margin: 0;
-      padding: 0;
-      height: 100%;
-      width: 100%;
-      background-color: #110d24;
-      font-family: 'Crimson Pro', Georgia, 'Times New Roman', serif;
-      color: var(--ink-black);
-      overflow: hidden;
-    }
+	.book-wrapper {
+		display: flex;
+		flex-direction: column;
+		height: 100vh;
+		width: 100vw;
+		padding: clamp(8px, 2vw, 22px);
+		background: radial-gradient(circle at center, #2d2354 0%, #110d24 100%);
+	}
 
-    .book-wrapper {
-      display: flex;
-      flex-direction: column;
-      height: 100vh;
-      width: 100vw;
-      padding: clamp(8px, 2vw, 22px);
-      background: radial-gradient(circle at center, #2d2354 0%, #110d24 100%);
-    }
-
-    .book-page {
-      display: flex;
-      flex-direction: column;
-      flex: 1;
-      min-height: 0;
-      width: 100%;
-      max-width: 1120px;
-      margin: 0 auto;
-      background-color: var(--parchment-bg);
-      border: 3px solid var(--leather-dark);
-      border-radius: 6px 14px 14px 6px;
+	.book-page {
+		display: flex;
+		flex-direction: column;
+		flex: 1;
+		min-height: 0;
+		width: 100%;
+		max-width: 1120px;
+		margin: 0 auto;
+		background-color: var(--parchment-bg);
+		border: 3px solid var(--leather-dark);
+		border-radius: 6px 14px 14px 6px;
       
-      box-shadow:
-        inset 18px 0 24px -12px rgba(29, 22, 59, 0.38),
-        inset -4px 0 8px rgba(158, 130, 71, 0.25),
-        3px 3px 0 var(--parchment-bg),
-        4px 4px 0 #7a6f85,
-        7px 7px 0 var(--parchment-bg),
-        8px 8px 0 #5e536b,
-        11px 11px 0 var(--parchment-bg),
-        12px 12px 0 #3f3552,
-        0 14px 32px rgba(0, 0, 0, 0.78);
+	box-shadow:
+		inset 18px 0 24px -12px rgba(29, 22, 59, 0.38),
+		inset -4px 0 8px rgba(158, 130, 71, 0.25),
+		3px 3px 0 var(--parchment-bg),
+		4px 4px 0 #7a6f85,
+		7px 7px 0 var(--parchment-bg),
+		8px 8px 0 #5e536b,
+		11px 11px 0 var(--parchment-bg),
+		12px 12px 0 #3f3552,
+		0 14px 32px rgba(0, 0, 0, 0.78);
+		position: relative;
+		overflow: hidden;
+	}
 
+	.book-page::before {
+		content: "";
+		position: absolute;
+		inset: 6px;
+		border: 1px solid var(--gold-muted);
+		border-radius: 3px 10px 10px 3px;
+		pointer-events: none;
+		z-index: 20;
+	}
 
+	.compendium-toolbar {
+		flex-shrink: 0;
+		background: linear-gradient(180deg, var(--toolbar-bg-top) 0%, var(--toolbar-bg-bottom) 100%);
+		border-bottom: 2px solid var(--leather-dark);
+		padding: 14px 22px 12px 26px;
+		z-index: 10;
+		box-shadow: 0 4px 10px rgba(29, 22, 59, 0.22);
+	}
 
-      position: relative;
-      overflow: hidden;
-    }
+	.toolbar-title-row {
+		text-align: center;
+		border-bottom: 1px solid rgba(29, 22, 59, 0.25);
+		padding-bottom: 8px;
+		margin-bottom: 10px;
+	}
 
-    .book-page::before {
-      content: "";
-      position: absolute;
-      inset: 6px;
-      border: 1px solid var(--gold-muted);
-      border-radius: 3px 10px 10px 3px;
-      pointer-events: none;
-      z-index: 20;
-    }
+	.compendium-title {
+		margin: 0;
+		font-family: 'Cinzel Decorative', Georgia, serif;
+		font-size: clamp(1.35rem, 3.2vw, 2.25rem);
+		font-weight: 900;
+		letter-spacing: 0.04em;
+		color: var(--leather-dark);
+		text-shadow: 1px 1px 0 rgba(255, 255, 255, 0.45);
+	}
 
+	.toolbar-search-row {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		gap: 8px;
+		margin-bottom: 10px;
+	}
 
+	.toolbar-search-row label {
+		font-weight: 700;
+		font-size: 1.05rem;
+		white-space: nowrap;
+		color: var(--leather-dark);
+	}
 
-    .compendium-toolbar {
-      flex-shrink: 0;
-      background: linear-gradient(180deg, var(--toolbar-bg-top) 0%, var(--toolbar-bg-bottom) 100%);
-      border-bottom: 2px solid var(--leather-dark);
-      padding: 14px 22px 12px 26px;
-      z-index: 10;
-      box-shadow: 0 4px 10px rgba(29, 22, 59, 0.22);
-    }
+	.search-input-wrap {
+		display: flex;
+		flex: 1;
+		min-width: 180px;
+		gap: 8px;
+	}
 
-    .toolbar-title-row {
-      text-align: center;
-      border-bottom: 1px solid rgba(29, 22, 59, 0.25);
-      padding-bottom: 8px;
-      margin-bottom: 10px;
-    }
+	#spellSearch {
+		flex: 1;
+		padding: 5px 10px;
+		font-family: inherit;
+		font-size: 1rem;
+		color: var(--ink-black);
+		background-color: #f5f2fa;
+		border: 1px solid var(--leather-mid);
+		border-radius: 4px;
+	}
 
-    .compendium-title {
-      margin: 0;
-      font-family: 'Cinzel Decorative', Georgia, serif;
-      font-size: clamp(1.35rem, 3.2vw, 2.25rem);
-      font-weight: 900;
-      letter-spacing: 0.04em;
-      color: var(--leather-dark);
-      text-shadow: 1px 1px 0 rgba(255, 255, 255, 0.45);
-    }
+	#spellSearch:focus {
+		outline: 2px solid var(--gold-muted);
+	}
 
+	.reset-btn {
+		width: 100%;
+		padding: 3px 6px;
+		font-family: inherit;
+		font-size: 0.95rem;
 
+		font-size: 0.95rem;
+		color: var(--ink-black);
+		background-color: #f5f2fa;
+		border: 1px solid var(--leather-mid);
+		border-radius: 3px;
 
-    .toolbar-search-row {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      gap: 8px;
-      margin-bottom: 10px;
-    }
+		cursor: pointer;
+		white-space: nowrap;
 
-    .toolbar-search-row label {
-      font-weight: 700;
-      font-size: 1.05rem;
-      white-space: nowrap;
-      color: var(--leather-dark);
-    }
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
 
-    .search-input-wrap {
-      display: flex;
-      flex: 1;
-      min-width: 180px;
-      gap: 8px;
-    }
+		
 
-    #spellSearch {
-      flex: 1;
-      padding: 5px 10px;
-      font-family: inherit;
-      font-size: 1rem;
-      color: var(--ink-black);
-      background-color: #f5f2fa;
-      border: 1px solid var(--leather-mid);
-      border-radius: 4px;
-    }
+		
+	}
 
-    #spellSearch:focus {
-      outline: 2px solid var(--gold-muted);
-    }
+	.reset-btn:hover {
+		background-color: var(--leather-dark);
+		color: var(--toolbar-card);
+	}
 
-    .reset-btn {
-      padding: 5px 12px;
-      font-family: inherit;
-      font-size: 0.95rem;
-      font-weight: 700;
-      color: var(--parchment-bg);
-      background-color: var(--leather-mid);
-      border: 1px solid var(--leather-dark);
-      border-radius: 4px;
-      cursor: pointer;
-      white-space: nowrap;
-    }
+	.toolbar-filters {
+		display: grid;
+		grid-template-columns: repeat(auto-fit, minmax(195px, 1fr));
+		gap: 8px 14px;
+		align-items: start;
+		font-size: 0.95rem;
+	}
 
-    .reset-btn:hover {
-      background-color: var(--leather-dark);
-    }
+	.filter-group {
+		display: flex;
+		flex-direction: column;
+		gap: 3px;
+		background-color: var(--toolbar-card);
+		border: 1px solid rgba(50, 39, 94, 0.22);
+		border-radius: 4px;
+		padding: 5px 8px;
+	}
 
-    .toolbar-filters {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(195px, 1fr));
-      gap: 8px 14px;
-      align-items: start;
-      font-size: 0.95rem;
-    }
+	.filter-group-label {
+		font-weight: 700;
+		font-size: 0.92rem;
+		color: var(--leather-dark);
+	}
 
-    .filter-group {
-      display: flex;
-      flex-direction: column;
-      gap: 3px;
-      background-color: var(--toolbar-card);
-      border: 1px solid rgba(50, 39, 94, 0.22);
-      border-radius: 4px;
-      padding: 5px 8px;
-    }
+	select {
+		width: 100%;
+		padding: 3px 6px;
+		font-family: inherit;
+		font-size: 0.95rem;
+		color: var(--ink-black);
+		background-color: #f5f2fa;
+		border: 1px solid var(--leather-mid);
+		border-radius: 3px;
+	}
 
-    .filter-group-label {
-      font-weight: 700;
-      font-size: 0.92rem;
-      color: var(--leather-dark);
-    }
+	.option-row {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 6px 10px;
+		align-items: center;
+		padding-top: 2px;
+	}
 
-    select {
-      width: 100%;
-      padding: 3px 6px;
-      font-family: inherit;
-      font-size: 0.95rem;
-      color: var(--ink-black);
-      background-color: #f5f2fa;
-      border: 1px solid var(--leather-mid);
-      border-radius: 3px;
-    }
+	.option-row label {
+		display: inline-flex;
+		align-items: center;
+		gap: 3px;
+		cursor: pointer;
+		user-select: none;
+		font-size: 0.92rem;
+		color: var(--leather-dark);
+	}
 
-    .option-row {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 6px 10px;
-      align-items: center;
-      padding-top: 2px;
-    }
+	input[type="checkbox"],
+	input[type="radio"] {
+	accent-color: var(--leather-mid);
+	cursor: pointer;
+	margin: 0;
+	}
 
-    .option-row label {
-      display: inline-flex;
-      align-items: center;
-      gap: 3px;
-      cursor: pointer;
-      user-select: none;
-      font-size: 0.92rem;
-      color: var(--leather-dark);
-    }
+	.status-bar {
+		display: flex;
+		justify-content: space-between;
+		align-items: center;
+		margin-top: 7px;
+		padding-top: 5px;
+		border-top: 1px dashed rgba(50, 39, 94, 0.35);
+		font-size: 0.9rem;
+		font-style: italic;
+		color: var(--ink-subtle);
+	}
 
-    input[type="checkbox"],
-    input[type="radio"] {
-      accent-color: var(--leather-mid);
-      cursor: pointer;
-      margin: 0;
-    }
+	.spell-scroll-area {
+		flex: 1;
+		min-height: 0;
+		overflow-y: auto;
+		overflow-x: hidden;
+		padding: 16px 24px 28px 28px;
+		background-color: var(--parchment-bg);
+		scrollbar-width: thin;
+		scrollbar-color: var(--leather-mid) var(--parchment-edge);
+	}
 
-    .status-bar {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      margin-top: 7px;
-      padding-top: 5px;
-      border-top: 1px dashed rgba(50, 39, 94, 0.35);
-      font-size: 0.9rem;
-      font-style: italic;
-      color: var(--ink-subtle);
-    }
+	.spell-scroll-area::-webkit-scrollbar {
+		width: 11px;
+	}
 
-    .spell-scroll-area {
-      flex: 1;
-      min-height: 0;
-      overflow-y: auto;
-      overflow-x: hidden;
-      padding: 16px 24px 28px 28px;
-      background-color: var(--parchment-bg);
-      scrollbar-width: thin;
-      scrollbar-color: var(--leather-mid) var(--parchment-edge);
-    }
+	.spell-scroll-area::-webkit-scrollbar-track {
+		background: var(--parchment-edge);
+		border-left: 1px solid rgba(50, 39, 94, 0.28);
+	}
 
-    .spell-scroll-area::-webkit-scrollbar {
-      width: 11px;
-    }
+	.spell-scroll-area::-webkit-scrollbar-thumb {
+		background-color: var(--leather-mid);
+		border-radius: 6px;
+		border: 2px solid var(--parchment-edge);
+	}
 
-    .spell-scroll-area::-webkit-scrollbar-track {
-      background: var(--parchment-edge);
-      border-left: 1px solid rgba(50, 39, 94, 0.28);
-    }
+	.spell-entry {
+		padding: 16px 4px 18px 4px;
+		border-bottom: 1px solid #111111;
+		color: #111111;
+		background-color: var(--parchment-bg);
+		word-wrap: break-word;
+		overflow-wrap: break-word;
+	}
 
-    .spell-scroll-area::-webkit-scrollbar-thumb {
-      background-color: var(--leather-mid);
-      border-radius: 6px;
-      border: 2px solid var(--parchment-edge);
-    }
+	.spell-entry:first-child {
+		padding-top: 4px;
+	}
 
-    .spell-entry {
-      padding: 16px 4px 18px 4px;
-      border-bottom: 1px solid #111111;
-      color: #111111;
-      background-color: var(--parchment-bg);
-      word-wrap: break-word;
-      overflow-wrap: break-word;
-    }
+	.spell-entry:last-child {
+		border-bottom: none;
+	}
 
-    .spell-entry:first-child {
-      padding-top: 4px;
-    }
+	.spell-name {
+		font-size: clamp(1.3rem, 2.3vw, 1.6rem);
+		font-weight: 700;
+		line-height: 1.2;
+		margin: 0 0 2px 0;
+		color: var(--leather-dark);
+	}
 
-    .spell-entry:last-child {
-      border-bottom: none;
-    }
+	.spell-subtitle {
+		font-style: italic;
+		font-size: 1.05rem;
+		line-height: 1.35;
+		margin: 0 0 12px 0;
+		color: #111111;
+	}
 
-    .spell-name {
-      font-size: clamp(1.3rem, 2.3vw, 1.6rem);
-      font-weight: 700;
-      line-height: 1.2;
-      margin: 0 0 2px 0;
-      color: var(--leather-dark);
-    }
+	.spell-meta {
+		font-size: 1.03rem;
+		line-height: 1.4;
+		margin: 0 0 2px 0;
+	}
 
-    .spell-subtitle {
-      font-style: italic;
-      font-size: 1.05rem;
-      line-height: 1.35;
-      margin: 0 0 12px 0;
-      color: #111111;
-    }
+	.spell-meta-last {
+		margin-bottom: 12px;
+	}
 
-    .spell-meta {
-      font-size: 1.03rem;
-      line-height: 1.4;
-      margin: 0 0 2px 0;
-    }
+	.spell-details {
+		font-size: 1.05rem;
+		line-height: 1.45;
+		margin: 0;
+	}
 
-    .spell-meta-last {
-      margin-bottom: 12px;
-    }
+	.spell-details p {
+		margin: 0 0 8px 0;
+	}
 
-    .spell-details {
-      font-size: 1.05rem;
-      line-height: 1.45;
-      margin: 0;
-    }
+	.spell-details p:last-child {
+		margin-bottom: 0;
+	}
 
-    .spell-details p {
-      margin: 0 0 8px 0;
-    }
+	.spell-source-link {
+		margin-top: 10px;
+		font-size: 0.75rem;
+		font-style: italic;
+	}
 
-    .spell-details p:last-child {
-      margin-bottom: 0;
-    }
+	.spell-source-link a {
+		color: var(--leather-mid);
+		font-weight: 700;
+		text-decoration: underline;
+	}
 
+	.spell-source-link a:hover {
+		color: var(--leather-dark);
+	}
 
-    .spell-source-link {
-      margin-top: 10px;
-      font-size: 0.75rem;
-      font-style: italic;
-    }
+	.copy-spell-btn {
+		font-family: inherit;
+		font-size: 0.75rem;
+		font-style: italic;
+		font-weight: 700;
+		color: var(--leather-mid);
+		background-color: transparent;
+		border: 1px solid var(--leather-mid);
+		border-radius: 3px;
+		padding: 1px 6px;
+		cursor: pointer;
+		vertical-align: baseline;
+	}
 
-    .spell-source-link a {
-      color: var(--leather-mid);
-      font-weight: 700;
-      text-decoration: underline;
-    }
+	.copy-spell-btn:hover {
+		color: var(--parchment-bg);
+		background-color: var(--leather-mid);
+	}
 
-    .spell-source-link a:hover {
-      color: var(--leather-dark);
-    }
+	.message-box {
+		text-align: center;
+		padding: 36px 16px;
+		font-size: 1.15rem;
+		font-style: italic;
+	}
 
+	@media (max-width: 640px) {
+		.book-wrapper {
+		padding: 4px;
+	}
 
-.copy-spell-btn {
-      font-family: inherit;
-      font-size: 0.75rem;
-      font-style: italic;
-      font-weight: 700;
-      color: var(--leather-mid);
-      background-color: transparent;
-      border: 1px solid var(--leather-mid);
-      border-radius: 3px;
-      padding: 1px 6px;
-      cursor: pointer;
-      vertical-align: baseline;
-    }
+	.compendium-toolbar {
+		padding: 10px 14px 10px 18px;
+		max-height: 48vh;
+		overflow-y: auto;
+	}
 
-    .copy-spell-btn:hover {
-      color: var(--parchment-bg);
-      background-color: var(--leather-mid);
-    }
+	.toolbar-filters {
+		grid-template-columns: 1fr;
+		gap: 6px;
+	}
 
-    .message-box {
-      text-align: center;
-      padding: 36px 16px;
-      font-size: 1.15rem;
-      font-style: italic;
-    }
-
-    @media (max-width: 640px) {
-      .book-wrapper {
-        padding: 4px;
-      }
-
-      .compendium-toolbar {
-        padding: 10px 14px 10px 18px;
-        max-height: 48vh;
-        overflow-y: auto;
-      }
-
-      .toolbar-filters {
-        grid-template-columns: 1fr;
-        gap: 6px;
-      }
-
-      .spell-scroll-area {
-        padding: 12px 14px 20px 18px;
-      }
-    }
-  </style>
+	.spell-scroll-area {
+		padding: 12px 14px 20px 18px;
+	}
+	}
+</style>
 </head>
+
 <body>
-  <div class="book-wrapper">
-    <main class="book-page" role="main">
-      <header class="compendium-toolbar">
-        <div class="toolbar-title-row">
-<br>    
+<div class="book-wrapper">
+<main class="book-page" role="main">
+
+<!-- Book Header -->
+<header class="compendium-toolbar">
+<div class="toolbar-title-row">
+
+<br>
 <h1 class="compendium-title">✶ Connie's Spell Compendium ✶</h1>
-<p><i>A D&D 5.5e Reference Tool by <a href="https://www.KasteloGames.com" target="_blank" rel="noopener noreferrer">Kastelo Games</a></i></p>
+<p><i>A D&D 5.5e Reference Tool by <a href="https://www.KasteloGames.com" target="_blank" rel="noopener noreferrer">Kastelo Games</a> | <a href="https://www.kastelogames.com/news/connies-spell-compendium" target="_blank" rel="noopener noreferrer"> About</a></i></p>
 
-        </div>
+</div>
 
-        <div class="toolbar-search-row">
-          <label for="spellSearch">Spell Search:</label>
-          <div class="search-input-wrap">
-            <input
-              type="text"
-              id="spellSearch"
-              placeholder="Type a spell name..."
-              autocomplete="off"
-            />
-            <button type="button" id="resetFilters" class="reset-btn" title="Clear all filters">
-              Reset All
-            </button>
-          </div>
-        </div>
+<!-- Search Bar -->
+<div class="toolbar-search-row">
+	<label for="spellSearch">Spell Search:</label>
+	<div class="search-input-wrap">
+	<input
+		type="text"
+		id="spellSearch"
+		placeholder="Type a spell name..."
+		autocomplete="off"
+	/>
+	</div>
+</div>
 
-        <div class="toolbar-filters">
-          <div class="filter-group">
+<!-- Tool Bar -->
+<div class="toolbar-filters">
+          
+	<!-- Spell Level Drop-Down Menu -->
+	<div class="filter-group">
             <label class="filter-group-label" for="levelFilter">Level:</label>
             <select id="levelFilter">
               <option value="">All Levels</option>
@@ -441,9 +449,10 @@
               <option value="8">8</option>
               <option value="9">9</option>
             </select>
-          </div>
+	</div>
 
-          <div class="filter-group">
+	<!-- Spell School Drop-Down Menu -->
+	<div class="filter-group">
             <label class="filter-group-label" for="schoolFilter">School:</label>
             <select id="schoolFilter">
               <option value="">All Schools</option>
@@ -457,9 +466,10 @@
               <option value="Transmutation">Transmutation</option>
               <option value="Other">Other</option>
             </select>
-          </div>
+	</div>
 
-          <div class="filter-group">
+	<!-- Class List Drop-Down Menu -->
+	<div class="filter-group">
             <label class="filter-group-label" for="classFilter">Class List:</label>
             <select id="classFilter">
               <option value="">All Classes</option>
@@ -473,20 +483,10 @@
               <option value="Warlock">Warlock</option>
               <option value="Wizard">Wizard</option>
             </select>
-          </div>
+	</div>
 
-         
-<div class="filter-group">
-            <label class="filter-group-label" for="componentFilter">Components:</label>
-            <select id="componentFilter">
-              <option value="">All Spells</option>
-              <option value="V">Includes Verbal (V)</option>
-              <option value="S">Includes Somatic (S)</option>
-              <option value="M">Includes Material (M)</option>
-            </select>
-          </div>
-
-          <div class="filter-group">
+	<!-- Casting Time Drop-Down Menu -->
+	<div class="filter-group">
             <label class="filter-group-label" for="castingTimeFilter">Casting Time:</label>
             <select id="castingTimeFilter">
               <option value="">All Spells</option>
@@ -495,19 +495,32 @@
               <option value="Bonus Action">Bonus Action</option>
               <option value="Other">Other</option>
             </select>
-          </div>
+	</div>
 
-          <div class="filter-group">
+	<!-- Components Drop-Down Menu -->
+	<div class="filter-group">
+            <label class="filter-group-label" for="componentFilter">Components:</label>
+            <select id="componentFilter">
+              <option value="">All Spells</option>
+              <option value="V">Includes Verbal (V)</option>
+              <option value="S">Includes Somatic (S)</option>
+              <option value="M">Includes Material (M)</option>
+            </select>
+	</div>
+
+	<!-- Concentration Drop-Down Menu -->
+	<div class="filter-group">
             <label class="filter-group-label" for="concentrationFilter">Concentration:</label>
             <select id="concentrationFilter">
               <option value="">All Spells</option>
               <option value="false">Not Required</option>
               <option value="true">Required</option>
             </select>
-          </div>
+	</div>
 
-          <div class="filter-group">
-            <label class="filter-group-label" for="rollFilter">Roll To Cast:</label>
+	<!-- DM's Note Drop-Down Menu -->
+	<div class="filter-group">
+            <label class="filter-group-label" for="rollFilter">DM's Note:</label>
             <select id="rollFilter">
               <option value="">All Spells</option>
               <option value="None">No Roll</option>
@@ -515,11 +528,10 @@
               <option value="Enemy Saving Throw">Enemy Saving Throw</option>
               <option value="Other">Other</option>
             </select>
-          </div>
+	</div>
 
-
-
-          <div class="filter-group">
+	<!-- Source Book Drop-Down Menu -->
+	<div class="filter-group">
             <label class="filter-group-label" for="sourceFilter">Source Book:</label>
             <select id="sourceFilter">
               <option value="">All Sources</option>
@@ -530,33 +542,44 @@
               <option value="Xanathar's Guide to Everything">Xanathar's Guide to Everything</option>
               <option value="Other">Other</option>
             </select>
-          </div>
+	</div>
+
+	<!-- Reset Button -->
+	<div class="filter-group">
+            	<label class="filter-group-label" for="sourceFilter">Reset Filters:</label>
+		<button type="button" id="resetFilters" class="reset-btn" title="Clear all filters">
+              Show All Spells
+            </button>
+	</div>
+
+</div>
+
+
+<!-- Status Bar -->
+<div class="status-bar">
+	<span id="spellCount">Opening the tome...</span>
+	<span id="connectionStatus"><a href="https://www.KasteloGames.com/contact"  		target="_blank" rel="noopener noreferrer">Request a Revision</a></span>
+</div>
+</header>
+
+<!-- Spell Pages -->
+<section class="spell-scroll-area" id="spellDisplay" aria-live="polite">
+	<div class="message-box">Turning to the first page of Connie's Spell Compendium...</div>
+</section>
+
+</main>
+</div>
 
 
 
 
+<script>
 
-        </div>
+// Connect to the Database for the loadSpells Function
 
+const SHEET_ID = "12hc0HQEz2mIG5tin3UA2Fmp7qwHqk0MlEt9m2F-4n5k";
 
-        <div class="status-bar">
-          <span id="spellCount">Opening the tome...</span>
-          <span id="connectionStatus"><a href="https://www.KasteloGames.com/contact"  target="_blank" rel="noopener noreferrer">Request a Revision</a></span>
-        </div>
-      </header>
-
-      <section class="spell-scroll-area" id="spellDisplay" aria-live="polite">
-        <div class="message-box">Turning to the first page of Connie's Spell Compendium...</div>
-      </section>
-    </main>
-  </div>
-
-
-
-  <script>
-    const SHEET_ID = "12hc0HQEz2mIG5tin3UA2Fmp7qwHqk0MlEt9m2F-4n5k";
-
-    const STANDARD_SCHOOLS = new Set([
+const STANDARD_SCHOOLS = new Set([
       "abjuration",
       "conjuration",
       "divination",
@@ -565,7 +588,7 @@
       "illusion",
       "necromancy",
       "transmutation"
-    ]);
+]);
 
 const STANDARD_SOURCES = new Set([
       "2024 player's handbook",
@@ -573,51 +596,65 @@ const STANDARD_SOURCES = new Set([
       "strixhaven: a curriculum of chaos",
       "tasha's cauldron of everything",
       "xanathar's guide to everything"
-    ]);
+]);
 
-    let allSpells = [];
-
-    function normalizeLevelNumber(rawLevel) {
-      const val = String(rawLevel || "").trim();
-      if (!val) return "";
-      if (/cantrip/i.test(val)) return "Cantrip";
-      const match = val.match(/\d+/);
-      return match ? match[0] : val;
-    }
-
-    function formatDisplayLevel(rawLevel) {
-      const norm = normalizeLevelNumber(rawLevel);
-      if (!norm) return "";
-      if (norm === "Cantrip") return "Cantrip";
-      return `Level ${norm}`;
-    }
-
-    function escapeHTML(str) {
-      return String(str || "")
-        .replace(/&/g, "&amp;")
-        .replace(/</g, "&lt;")
-        .replace(/>/g, "&gt;")
-        .replace(/"/g, "&quot;")
-        .replace(/'/g, "&#39;");
-    }
+let allSpells = [];
 
 
-        function formatDetailParagraph(text) {
-      const escaped = escapeHTML(text);
-      return escaped.replace(
-        /^(using a higher[- ]level spell slot|at higher levels|cantrip upgrade)[.:]\s*/i,
-        (match, phrase) => {
-          const titleCase = phrase
-            .toLowerCase()
-            .replace(/\b\w/g, (char) => char.toUpperCase());
-          return `<strong>${titleCase}:</strong> `;
-        }
+// Convert Spell Level from "2nd" To "Level 2"
+
+function normalizeLevelNumber(rawLevel) {
+	const val = String(rawLevel || "").trim();
+	if (!val) return "";
+	if (/cantrip/i.test(val)) return "Cantrip";
+	const match = val.match(/\d+/);
+	return match ? match[0] : val;
+}
+
+function formatDisplayLevel(rawLevel) {
+	const norm = normalizeLevelNumber(rawLevel);
+	if (!norm) return "";
+	if (norm === "Cantrip") return "Cantrip";
+	return `Level ${norm}`;
+}
+
+
+// Make Sure that Special Characters Don't Break the Code
+
+function escapeHTML(str) {
+	return String(str || "")
+		.replace(/&/g, "&amp;")
+		.replace(/</g, "&lt;")
+		.replace(/>/g, "&gt;")
+		.replace(/"/g, "&quot;")
+		.replace(/'/g, "&#39;");
+}
+
+
+// Bold the Spell Info about Casting at Higher Levels
+
+function formatDetailParagraph(text) {
+	const escaped = escapeHTML(text);
+	return escaped.replace(
+	/^(using a higher[- ]level spell slot|at higher levels|cantrip upgrade)[.:]\s*/i,
+	(match, phrase) => {
+	const titleCase = phrase
+		.toLowerCase()
+		.replace(/\b\w/g, (char) => char.toUpperCase());
+	return `<strong>${titleCase}:</strong> `;
+	}
       );
-    }
+}
 
 
 
-
+/* ==========================================================================
+   DATABASE DATA PARSER & INITIALIZER
+   Receives raw spreadsheet data using Google API, maps each row's
+   columns into clean spell objects (normalizing levels and handling blank
+   cells), filters out empty or header rows, triggers the initial display of
+   spells, and shows an error message if the sheet fails to load.
+   ========================================================================== */
 
     // JSONP Callback triggered automatically by Google Sheets Visualization API
     window.handleSheetResponse = function (response) {
@@ -631,6 +668,8 @@ const STANDARD_SOURCES = new Set([
 
         const cols = response.table.cols.map((c) => (c.label || "").trim().toLowerCase());
         const rows = response.table.rows || [];
+
+	//Draw information based on specific column values
 
         const colIndex = {
           name: cols.indexOf("name"),
@@ -648,7 +687,10 @@ const STANDARD_SOURCES = new Set([
           source: cols.indexOf("source")
         };
 
-        allSpells = rows
+        
+	// Maps each spreadsheet row into a spell object and defines a safe helper to extract clean text from empty or populated cells.
+	
+	allSpells = rows
           .map((r) => {
             const cells = r.c || [];
             const get = (idx) => {
@@ -657,6 +699,9 @@ const STANDARD_SOURCES = new Set([
               }
               return String(cells[idx].f || cells[idx].v).trim();
             };
+
+
+	// Packages each row's columns into a structured spell object with normalized levels, then removes blank or header rows.
 
             const rawLevel = get(colIndex.level);
             return {
@@ -679,195 +724,216 @@ const STANDARD_SOURCES = new Set([
           })
           .filter((spell) => spell.name.length > 0 && spell.name.toLowerCase() !== "name");
 
+
+	//Run APPLY FILTERS function and display errors
+
         applyFilters();
       } catch (err) {
         countEl.textContent = "Unable to read spreadsheet";
         displayEl.innerHTML = `<div class="message-box">
-          <strong>Could not load Connie's Spell Compendium.</strong><br /><br />
-          Please ensure the Google Sheet sharing permission is set to <em>"Anyone with the link can view"</em>.<br /><br />
-          <small>(Technical detail: ${escapeHTML(err.message)})</small>
+
+		<strong>Unable to connect to the database.</strong>
+		<br /><br />
+		Please check your Internet Connection and refresh this page.
+		<br /><br />
+		<em>Error: 101</em>
+		<br /><br />
+		<small>(Technical detail: ${escapeHTML(err.message)})</small>
+
         </div>`;
       }
     };
 
 
 
-    function loadSpells() {
-      const baseUrl = ["https:/", "docs.google.com", "spreadsheets", "d", SHEET_ID, "gviz", "tq"].join("/");
-      const script = document.createElement("script");
-      script.src = baseUrl + "?tqx=responseHandler:handleSheetResponse";
-      script.onerror = function () {
-        document.getElementById("spellCount").textContent = "Oh no!";
-        document.getElementById("connectionStatus").textContent = "Connection to Source Magic: Lost";
-        document.getElementById("spellDisplay").innerHTML = `<div class="message-box">
-          <strong>Unable to connect to Google Sheets.</strong><br /><br />
-          Check your internet connection and verify that your Google Sheet is shared as <em>"Anyone with the link can view"</em>.
-        </div>`;
-      };
-      document.body.appendChild(script);
-    }
+// LOAD SPELLS: Collect all data from the database via a dynamic JSONP script tag. If the collection fails, this function displays a connection error.
 
+function loadSpells() {
+	const baseUrl = ["https:/", "docs.google.com", "spreadsheets", "d", SHEET_ID, "gviz", "tq"].join("/");
+	const script = document.createElement("script");
+	script.src = baseUrl + "?tqx=responseHandler:handleSheetResponse";
+	script.onerror = function () {
+		document.getElementById("spellCount").textContent = "Oh no!";
+		document.getElementById("spellDisplay").innerHTML = `<div class="message-box">
 
+		<strong>Unable to connect to the database.</strong>
+		<br /><br />
+		Please check your Internet Connection and refresh this page.
+		<br /><br />
+		<em>Error: 102</em>
 
-
-    function applyFilters() {
-      const searchQuery = document.getElementById("spellSearch").value.trim().toLowerCase();
-      const selectedLevel = document.getElementById("levelFilter").value;
-      const selectedSchool = document.getElementById("schoolFilter").value;
-      const selectedClass = document.getElementById("classFilter").value;
-
-
-
-     const selectedComponent = document.getElementById("componentFilter").value.toUpperCase();
-      const selectedCastingTime = document.getElementById("castingTimeFilter").value;
-      const selectedRoll = document.getElementById("rollFilter").value;
-      const selectedConcentration = document.getElementById("concentrationFilter").value;
-      const selectedSource = document.getElementById("sourceFilter").value;
-
-
-
-
-
-      const filtered = allSpells.filter((spell) => {
-        if (searchQuery && !spell.name.toLowerCase().includes(searchQuery)) {
-          return false;
-        }
-
-        if (selectedLevel && spell.levelNorm !== selectedLevel) {
-          return false;
-        }
-
-        if (selectedSchool) {
-          const spellSchoolLower = spell.school.toLowerCase();
-          if (selectedSchool === "Other") {
-            if (STANDARD_SCHOOLS.has(spellSchoolLower)) {
-              return false;
-            }
-          } else if (spellSchoolLower !== selectedSchool.toLowerCase()) {
-            return false;
-          }
-        }
-
-        if (selectedClass) {
-          const classTokens = spell.classes
-            .split(",")
-            .map((c) => c.trim().toLowerCase());
-          if (!classTokens.includes(selectedClass.toLowerCase())) {
-            return false;
-          }
-        }
-
-
-
-         if (selectedComponent) {
-  const compBase = spell.components.replace(/\(.*?\)/g, "").toUpperCase();
-  const regex = new RegExp(`\\b${selectedComponent}\\b`);
-  if (!regex.test(compBase)) {
-    return false;
-  }
+        	</div>`;
+	};
+	document.body.appendChild(script);
 }
 
 
+// APPLY FILTERS: Spell Search Modification.
+function applyFilters() {
+	const searchQuery = document.getElementById("spellSearch").value.trim().toLowerCase();
+	const selectedLevel = document.getElementById("levelFilter").value;
+	const selectedSchool = document.getElementById("schoolFilter").value;
+	const selectedClass = document.getElementById("classFilter").value;
+	const selectedComponent = document.getElementById("componentFilter").value.toUpperCase();
+	const selectedCastingTime = document.getElementById("castingTimeFilter").value;
+	const selectedRoll = document.getElementById("rollFilter").value;
+	const selectedConcentration = document.getElementById("concentrationFilter").value;
+	const selectedSource = document.getElementById("sourceFilter").value;
+
+	const filtered = allSpells.filter((spell) => {
+		
+
+// Rejects spells that do not match the active search query, selected level, or selected school (including the "Other" school rule).
+
+		if (searchQuery && !spell.name.toLowerCase().includes(searchQuery)) {
+			return false;
+		}
+
+		if (selectedLevel && spell.levelNorm !== selectedLevel) {
+			return false;
+		}
+
+		if (selectedSchool) {
+			const spellSchoolLower = spell.school.toLowerCase();
+			if (selectedSchool === "Other") {
+			if (STANDARD_SCHOOLS.has(spellSchoolLower)) {
+				return false;
+			}
+			} else if (spellSchoolLower !== selectedSchool.toLowerCase()) {
+				return false;
+			}
+		}
+
+// Splits the spell's class list into clean lowercase tokens and hides the spell if it doesn't include the selected class.
+
+
+		if (selectedClass) {
+			const classTokens = spell.classes
+			.split(",")
+			.map((c) => c.trim().toLowerCase());
+			if (!classTokens.includes(selectedClass.toLowerCase())) {
+				return false;
+			}
+		}
+
+
+// Strips parenthetical material descriptions and checks for an exact match of the selected V, S, or M component.
+
+		if (selectedComponent) {
+			const compBase = spell.components.replace(/\(.*?\)/g, "").toUpperCase();
+			const regex = new RegExp(`\\b${selectedComponent}\\b`);
+			if (!regex.test(compBase)) {
+				return false;
+			}
+		}
+
+
+// Filters spells by casting time, allowing "Action or Ritual" spells to match both Action and Ritual filters.
+
+		if (selectedCastingTime) {
+			const ctLower = spell.castingTime.toLowerCase();
+			if (selectedCastingTime === "Action") {
+			if (ctLower !== "action" && ctLower !== "action or ritual") return false;
+			} else if (selectedCastingTime === "Bonus Action") {
+			if (ctLower !== "bonus action") return false;
+			} else if (selectedCastingTime === "Ritual") {
+			if (!ctLower.includes("ritual")) return false;
+			} else if (selectedCastingTime === "Other") {
+			if (ctLower === "action" || ctLower === "bonus action" || ctLower.includes("ritual")) return false;
+			}
+		}
+
+
+//DM's Notes and "Roll To Cast" Filters
+
+		if (selectedRoll) {
+			const rollTrimmed = spell.rollToCast.trim();
+			const rollLower = rollTrimmed.toLowerCase();
+
+			if (selectedRoll === "None") {
+			if (rollLower !== "automatic") return false;
+			} else if (selectedRoll === "Roll Spell Attack") {
+			if (!/spell attack roll/i.test(rollTrimmed)) return false;
+			} else if (selectedRoll === "Enemy Saving Throw") {
+			if (!/\bsave\b/i.test(rollTrimmed)) return false;
+			} else if (selectedRoll === "Other") {
+			const isNone = rollLower === "automatic";
+			const isAttack = /spell attack roll/i.test(rollTrimmed);
+			const isSave = /\bsave\b/i.test(rollTrimmed);
+			if (isNone || isAttack || isSave) return false;
+			}
+		}
+
+
+//Concentration Filters
+
+		if (selectedConcentration) {
+			if (spell.concentration !== selectedConcentration) {
+			return false;
+			}
+		}
+
+
+// Filters spells by source book, using STANDARD_SOURCES to isolate unlisted or custom books when "Other" is selected.
+
+	if (selectedSource) {
+		const spellSourceLower = spell.source.toLowerCase();
+		if (selectedSource === "Other") {
+		if (STANDARD_SOURCES.has(spellSourceLower)) {
+			return false;
+		}
+		} else if (spellSourceLower !== selectedSource.toLowerCase()) {
+			return false;
+		}
+	}
 
 
 
-
-        if (selectedCastingTime) {
-          const ctLower = spell.castingTime.toLowerCase();
-          if (selectedCastingTime === "Action") {
-            if (ctLower !== "action" && ctLower !== "action or ritual") return false;
-          } else if (selectedCastingTime === "Bonus Action") {
-            if (ctLower !== "bonus action") return false;
-          } else if (selectedCastingTime === "Ritual") {
-            if (!ctLower.includes("ritual")) return false;
-          } else if (selectedCastingTime === "Other") {
-            if (ctLower === "action" || ctLower === "bonus action" || ctLower.includes("ritual")) return false;
-          }
-        }
+	return true;
+});
 
 
-        if (selectedRoll) {
-          const rollTrimmed = spell.rollToCast.trim();
-          const rollLower = rollTrimmed.toLowerCase();
-
-                    if (selectedRoll === "None") {
-            if (rollLower !== "automatic") return false;
-          } else if (selectedRoll === "Roll Spell Attack") {
-            if (!/spell attack roll/i.test(rollTrimmed)) return false;
-          } else if (selectedRoll === "Enemy Saving Throw") {
-            if (!/\bsave\b/i.test(rollTrimmed)) return false;
-          } else if (selectedRoll === "Other") {
-            const isNone = rollLower === "automatic";
-            const isAttack = /spell attack roll/i.test(rollTrimmed);
-            const isSave = /\bsave\b/i.test(rollTrimmed);
-            if (isNone || isAttack || isSave) return false;
-          }
-
-
-
-
-        }
-
-        if (selectedConcentration) {
-          if (spell.concentration !== selectedConcentration) {
-            return false;
-          }
-        }
-
-
-
-        if (selectedSource) {
-          const spellSourceLower = spell.source.toLowerCase();
-          if (selectedSource === "Other") {
-            if (STANDARD_SOURCES.has(spellSourceLower)) {
-              return false;
-            }
-          } else if (spellSourceLower !== selectedSource.toLowerCase()) {
-            return false;
-          }
-        }
-
-
-
-        return true;
-      });
-
-      renderSpells(filtered);
+// RENDER SPELLS: Display the matching spell entries and format the text
+renderSpells(filtered);
     }
 
-    function renderSpells(spells) {
-      const displayEl = document.getElementById("spellDisplay");
-      const countEl = document.getElementById("spellCount");
+function renderSpells(spells) {
+	const displayEl = document.getElementById("spellDisplay");
+	const countEl = document.getElementById("spellCount");
 
-      countEl.textContent = `Showing ${spells.length} of ${allSpells.length} spells`;
+	countEl.textContent = `Showing ${spells.length} of ${allSpells.length} spells`;
 
-      if (spells.length === 0) {
-        displayEl.innerHTML = `<div class="message-box">
-          No spells in Connie's Compendium match your current search and filter criteria.
-        </div>`;
-        return;
-      }
+	if (spells.length === 0) {
+		displayEl.innerHTML = `<div class="message-box">
+			Oh dear!
+			<br><br>
+			No spells in this compendium match your current search and filter criteria.
+			<br><br>
+			Please use the "Show All Spells" button and try again.
+		</div>`;
+		return;
+	}
 
-      const html = spells
-        .map((spell) => {
-          const levelAndSchool = [spell.levelDisplay, spell.school]
-            .filter(Boolean)
-            .join(" ");
-          const classesPart = spell.classes ? ` (${escapeHTML(spell.classes)})` : "";
-          const secondLine = `${escapeHTML(levelAndSchool)}${classesPart}`;
+	const html = spells
+	.map((spell) => {
+	const levelAndSchool = [spell.levelDisplay, spell.school]
+		.filter(Boolean)
+		.join(" ");
+	const classesPart = spell.classes ? ` (${escapeHTML(spell.classes)})` : "";
+	const secondLine = `${escapeHTML(levelAndSchool)}${classesPart}`;
 
-                    const sourceTextPart = spell.source ? `&nbsp;&nbsp;&nbsp;(${escapeHTML(spell.source)})` : "";
-          const copyBtnHtml = `<button type="button" class="copy-spell-btn">Copy</button>`;
+	const sourceTextPart = spell.source ? `&nbsp;&nbsp;&nbsp;(${escapeHTML(spell.source)})` : "";
+	const copyBtnHtml = `<button type="button" class="copy-spell-btn">Copy</button>`;
 
-          const sourceLinkHtml = spell.wikidot
-            ? `  <div class="spell-source-link">  --> <a href="${escapeHTML(spell.wikidot)}" target="_blank" rel="noopener noreferrer">See Source Text</a>${sourceTextPart}&nbsp;&nbsp;&nbsp;${copyBtnHtml}</div>`
-            : (spell.source
-                ? `  <div class="spell-source-link">${escapeHTML(spell.source)}&nbsp;&nbsp;&nbsp;${copyBtnHtml}</div>`
-                : `  <div class="spell-source-link">${copyBtnHtml}</div>`);
+	const sourceLinkHtml = spell.wikidot
+		? `  <div class="spell-source-link">  --> <a href="${escapeHTML(spell.wikidot)}" target="_blank" rel="noopener noreferrer">See Source Text</a>${sourceTextPart}&nbsp;&nbsp;&nbsp;${copyBtnHtml}</div>`
+		: (spell.source
+		? `  <div class="spell-source-link">${escapeHTML(spell.source)}&nbsp;&nbsp;&nbsp;${copyBtnHtml}</div>`
+		: `  <div class="spell-source-link">${copyBtnHtml}</div>`);
 
 
 
-          return [
+	return [
             '<article class="spell-entry">',
             `  <h2 class="spell-name">${escapeHTML(spell.name)}</h2>`,
             `  <div class="spell-subtitle">${secondLine}</div>`,
@@ -875,7 +941,7 @@ const STANDARD_SOURCES = new Set([
             `  <div class="spell-meta"><strong>Range:</strong> ${escapeHTML(spell.range)}</div>`,
             `  <div class="spell-meta"><strong>Component(s):</strong> ${escapeHTML(spell.components)}</div>`,
             `  <div class="spell-meta"><strong>Duration:</strong> ${escapeHTML(spell.duration)}</div>`,
-            `  <div class="spell-meta spell-meta-last"><strong>Roll To Cast:</strong> ${escapeHTML(spell.rollToCast)}</div>`,
+            `  <div class="spell-meta spell-meta-last"><strong>DM's Note:</strong> ${escapeHTML(spell.rollToCast)}</div>`,
 
 
             `  <div class="spell-details">${spell.details
@@ -884,8 +950,6 @@ const STANDARD_SOURCES = new Set([
               .filter(Boolean)
               .map((p) => `<p>${formatDetailParagraph(p)}</p>`)
               .join("")}</div>`,
-
-
 
 
             sourceLinkHtml,
@@ -900,31 +964,25 @@ const STANDARD_SOURCES = new Set([
       displayEl.scrollTop = 0;
     }
 
-    document.getElementById("spellSearch").addEventListener("input", applyFilters);
-    document.getElementById("levelFilter").addEventListener("change", applyFilters);
-    document.getElementById("schoolFilter").addEventListener("change", applyFilters);
-    document.getElementById("classFilter").addEventListener("change", applyFilters);
-
-
-
-    document.getElementById("componentFilter").addEventListener("change", applyFilters);
-    document.getElementById("castingTimeFilter").addEventListener("change", applyFilters);
-    document.getElementById("rollFilter").addEventListener("change", applyFilters);
-    document.getElementById("concentrationFilter").addEventListener("change", applyFilters);
-    document.getElementById("sourceFilter").addEventListener("change", applyFilters);
-
-
-
-    document.getElementById("resetFilters").addEventListener("click", () => {
-      document.getElementById("spellSearch").value = "";
-      document.getElementById("levelFilter").value = "";
-      document.getElementById("schoolFilter").value = "";
-      document.getElementById("classFilter").value = "";
-      document.getElementById("componentFilter").value = "";
-      document.getElementById("castingTimeFilter").value = "";
-      document.getElementById("rollFilter").value = "";
-      document.getElementById("concentrationFilter").value = "";
-      document.getElementById("sourceFilter").value = "";
+	document.getElementById("spellSearch").addEventListener("input", applyFilters);
+	document.getElementById("levelFilter").addEventListener("change", applyFilters);
+	document.getElementById("schoolFilter").addEventListener("change", applyFilters);
+	document.getElementById("classFilter").addEventListener("change", applyFilters);
+	document.getElementById("componentFilter").addEventListener("change", applyFilters);
+	document.getElementById("castingTimeFilter").addEventListener("change", applyFilters);
+	document.getElementById("rollFilter").addEventListener("change", applyFilters);
+	document.getElementById("concentrationFilter").addEventListener("change", applyFilters);
+	document.getElementById("sourceFilter").addEventListener("change", applyFilters);
+	document.getElementById("resetFilters").addEventListener("click", () => {
+	document.getElementById("spellSearch").value = "";
+	document.getElementById("levelFilter").value = "";
+	document.getElementById("schoolFilter").value = "";
+	document.getElementById("classFilter").value = "";
+	document.getElementById("componentFilter").value = "";
+	document.getElementById("castingTimeFilter").value = "";
+	document.getElementById("rollFilter").value = "";
+	document.getElementById("concentrationFilter").value = "";
+	document.getElementById("sourceFilter").value = "";
 
 
       applyFilters();
@@ -932,52 +990,52 @@ const STANDARD_SOURCES = new Set([
 
 
 
-    document.getElementById("spellDisplay").addEventListener("click", async (e) => {
-      const btn = e.target.closest(".copy-spell-btn");
-      if (!btn) return;
+	document.getElementById("spellDisplay").addEventListener("click", async (e) => {
+		const btn = e.target.closest(".copy-spell-btn");
+		if (!btn) return;
 
-      const article = btn.closest(".spell-entry");
-      if (!article) return;
+		const article = btn.closest(".spell-entry");
+		if (!article) return;
 
-      const clone = article.cloneNode(true);
-      const footer = clone.querySelector(".spell-source-link");
-      if (footer) footer.remove();
+		const clone = article.cloneNode(true);
+		const footer = clone.querySelector(".spell-source-link");
+		if (footer) footer.remove();
 
-      const plainText = Array.from(clone.children)
-        .map((el) => el.innerText.trim())
-        .filter(Boolean)
-        .join("\n");
+		const plainText = Array.from(clone.children)
+			.map((el) => el.innerText.trim())
+			.filter(Boolean)
+			.join("\n");
 
-      const htmlText = clone.innerHTML.trim();
+		const htmlText = clone.innerHTML.trim();
 
-      try {
-        if (navigator.clipboard && window.ClipboardItem) {
-          const item = new ClipboardItem({
-            "text/plain": new Blob([plainText], { type: "text/plain" }),
-            "text/html": new Blob([htmlText], { type: "text/html" })
-          });
-          await navigator.clipboard.write([item]);
-        } else {
-          await navigator.clipboard.writeText(plainText);
-        }
+		try {
+			if (navigator.clipboard && window.ClipboardItem) {
+			const item = new ClipboardItem({
+			"text/plain": new Blob([plainText], { type: "text/plain" }),
+			"text/html": new Blob([htmlText], { type: "text/html" })
+			});
+		await navigator.clipboard.write([item]);
+		} else {
+		await navigator.clipboard.writeText(plainText);
+		}
 
-        const originalText = btn.textContent;
-        btn.textContent = "Copied!";
-        setTimeout(() => {
-          btn.textContent = originalText;
-        }, 1500);
-      } catch (err) {
-        btn.textContent = "Copy failed";
-        setTimeout(() => {
-          btn.textContent = "Copy";
-        }, 1500);
-      }
-    });
-
-
+	const originalText = btn.textContent;
+	btn.textContent = "Copied!";
+	setTimeout(() => {
+		btn.textContent = originalText;
+	}, 1500);
+	} catch (err) {
+	btn.textContent = "Copy failed";
+	setTimeout(() => {
+		btn.textContent = "Copy";
+	}, 1500);
+	}
+});
 
 
-    loadSpells();
-  </script>
+loadSpells();
+
+</script>
+
 </body>
 </html>
